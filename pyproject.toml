@@ -1,0 +1,122 @@
+[project]
+name = "apyra-workspace"
+version = "0.1.0"
+description = "Development workspace for the Apyra Python framework."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "amariwan" }]
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.4.1,<2.0.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.3",
+    "mypy>=2.4.1",
+    "pyright>=1.1.414",
+    "httpx>=0.28.1",
+    "aiosqlite>=0.22.1",
+    "pyyaml>=6.0",
+    "pip-audit>=2.7.0",
+    "bandit>=1.7.0",
+]
+docs = [
+    "mike>=2.1,<3",
+    "mkdocs>=1.6.1,<2",
+    "mkdocs-material>=9.6,<10",
+    "mkdocstrings[python]>=1.0.8,<2",
+]
+
+[project.urls]
+Homepage = "https://github.com/amariwan/apyra"
+Repository = "https://github.com/amariwan/apyra"
+Issues = "https://github.com/amariwan/apyra/issues"
+Documentation = "https://github.com/amariwan/apyra/tree/main/docs"
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+addopts = "-ra -q --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["packages", "tests"]
+norecursedirs = ["examples"]
+python_files = ["test_*.py", "*_test.py"]
+pythonpath = ["packages/core/src", "packages/fastapi/src"]
+markers = [
+    "unit: Fast isolated tests",
+    "integration: Tests across package boundaries",
+    "packaging: Build and installation tests",
+    "postgres: Tests requiring PostgreSQL",
+    "redis: Tests requiring Redis",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["packages", "tests", "examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "S", "ASYNC", "PTH"]
+ignore = ["S101", "N999"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+namespace_packages = true
+mypy_path = "packages/application/src:packages/core/src:packages/domain/src:packages/fastapi/src:packages/storage/src:packages/db/src:packages/auth/src:packages/cache/src:packages/observability/src:packages/email/src:packages/channels/src:packages/ai/src:packages/i18n/src:packages/events/src:packages/messaging/src:packages/security/src:packages/tasks/src:packages/cli/src:packages/workflow/src"
+packages = [
+    "apyra.application",
+    "apyra.core",
+    "apyra.domain",
+    "apyra.fastapi",
+    "apyra.storage",
+    "apyra.db",
+    "apyra.auth",
+    "apyra.cache",
+    "apyra.observability",
+    "apyra.email",
+    "apyra.channels",
+    "apyra.ai",
+    "apyra.i18n",
+    "apyra.events",
+    "apyra.messaging",
+    "apyra.security",
+    "apyra.tasks",
+    "apyra.cli",
+    "apyra.workflow",
+]
+ignore_missing_imports = true
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
+include = ["packages", "tests"]
+strict = ["packages/*/src"]
+extraPaths = [
+    "packages/application/src",
+    "packages/core/src",
+    "packages/domain/src",
+    "packages/fastapi/src",
+    "packages/storage/src",
+    "packages/db/src",
+    "packages/auth/src",
+    "packages/cache/src",
+    "packages/ai/src",
+    "packages/observability/src",
+    "packages/email/src",
+    "packages/channels/src",
+    "packages/i18n/src",
+    "packages/events/src",
+    "packages/messaging/src",
+    "packages/security/src",
+    "packages/tasks/src",
+    "packages/cli/src",
+    "packages/workflow/src",
+]

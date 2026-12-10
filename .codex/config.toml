@@ -1,0 +1,12 @@
+# Project-scoped Codex settings for Apyra's selective ECC integration.
+#
+# ECC is installed through the native Codex plugin lifecycle. This file keeps
+# repository-specific agent orchestration bounded without adding MCP servers,
+# hooks, runtime dependencies, or global instruction overrides.
+
+#:schema https://developers.openai.com/codex/config-schema.json
+
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3
+max_depth = 1
