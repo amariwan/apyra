@@ -32,6 +32,7 @@ class Distribution:
     directory: str
     module: str
     dependencies: tuple[str, ...]
+    optional_dependencies: dict[str, tuple[str, ...]]
 
     @property
     def internal_dependencies(self) -> tuple[str, ...]:
@@ -62,6 +63,10 @@ def discover_distributions(root: Path = ROOT) -> list[Distribution]:
                 directory=directory,
                 module=_MODULE_OVERRIDES.get(name, f"apyra.{directory}"),
                 dependencies=tuple(project.get("dependencies", [])),
+                optional_dependencies={
+                    extra: tuple(dependencies)
+                    for extra, dependencies in project.get("optional-dependencies", {}).items()
+                },
             )
         )
     return sorted(distributions, key=lambda distribution: distribution.name)
@@ -77,7 +82,17 @@ def publication_levels(
     a cycle.
     """
     items = list(distributions) if distributions is not None else discover_distributions()
-    remaining = {item.name: set(item.internal_dependencies) for item in items}
+    remaining = {
+        item.name: {
+            requirement_name(dependency)
+            for dependency in (
+                *item.dependencies,
+                *(dep for deps in item.optional_dependencies.values() for dep in deps),
+            )
+            if dependency.startswith("apyra")
+        }
+        for item in items
+    }
     levels: list[list[str]] = []
     while remaining:
         ready = sorted(name for name, dependencies in remaining.items() if not dependencies)

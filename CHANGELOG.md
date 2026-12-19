@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
 - Add `RedisRevocationStore` (`apyra-auth`) for distributed, multi-instance token revocation with
   refresh-token reuse detection, plus a `redis` extra.
@@ -43,10 +43,10 @@
 - Repair release workflow dependency graph, version propagation, tag glob, manual dispatch guard, recovery-friendly publishing, and add automated workflow validation tests.
 - `apyra new <name> --template cookie-auth` generates an opt-in cookie-auth integration starter
   with CSRF protection on unsafe routes; the default minimal starter is unchanged.
-
-## 0.1.0
-
-Initial release of the Apyra framework workspace.
+- `apyra-events` decoders reject JSON payloads nested deeper than 64 levels, bounding stack usage
+  for hostile RabbitMQ and Redis Streams messages.
+- Releases validate on TestPyPI before PyPI and attach a CycloneDX SBOM and a publication
+  manifest with artifact digests to the release artifacts.
 
 ### Packages
 
@@ -73,5 +73,6 @@ Initial release of the Apyra framework workspace.
 
 ### Quality
 
-- Ruff, Ruff format, MyPy, Pyright, and Pytest pass.
+- Ruff lint and format, ty type checking, and the complete pytest suite pass.
 - All distributions build and install in isolated environments.
+- Release artifacts include a CycloneDX SBOM and a signed publication manifest.

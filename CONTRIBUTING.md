@@ -22,11 +22,21 @@ uv sync --all-packages --all-extras
 4. Run the quality gates:
 
    ```bash
-   uv run ruff check .
-   uv run ruff format --check .
-   uv run ty check
-   uv run pytest
+   just check          # lint, format, type check, tests
+   just release-check  # full pre-release gate
    ```
+
+   `just release-check` requires PostgreSQL and Redis. Run them in Docker (nothing is
+   installed on the host):
+
+   ```bash
+   just infra-up
+   just release-check
+   just infra-down
+   ```
+
+   Infrastructure tests are never counted as passed when they were skipped:
+   `just test-infra` runs with `--require-infra`, which turns skips into failures.
 
 5. Update documentation and package READMEs when behaviour changes.
 6. Open a pull request using the provided template.

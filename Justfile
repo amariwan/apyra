@@ -10,6 +10,12 @@ PYTHON := "python"
 HOST := env("HOST", "0.0.0.0")
 PORT := env("PORT", "5000")
 
+# Integration-test services (start them with `just infra-up`; Docker is the only
+# supported way to run them locally). Override via environment when needed.
+export APYRA_TEST_POSTGRES_URL := env("APYRA_TEST_POSTGRES_URL", "postgresql+asyncpg://apyra:apyra@localhost:5432/apyra_test")
+export APYRA_TEST_POSTGRES_URL_SYNC := env("APYRA_TEST_POSTGRES_URL_SYNC", "postgresql+psycopg://apyra:apyra@localhost:5432/apyra_test")
+export APYRA_TEST_REDIS_URL := env("APYRA_TEST_REDIS_URL", "redis://localhost:6379/15")
+
 # ----------------------------------------------------------------------
 # Default
 # ----------------------------------------------------------------------
@@ -63,7 +69,33 @@ fix:
 typecheck:
     uv run ty check
 
+version-check:
+    uv run python scripts/check_release_versions.py
+
+lock-check:
+    uv lock --check
+
+security:
+    uv run pip-audit --skip-editable
+    uv run bandit -r packages -ll -q
+    uv run python scripts/scan_secrets.py
+
+test-infra:
+    uv run pytest -m "postgres or redis" --require-infra
+
+# Start throwaway PostgreSQL and Redis in Docker for integration tests.
+infra-up:
+    docker run -d --rm --name apyra-test-postgres -e POSTGRES_USER=apyra -e POSTGRES_PASSWORD=apyra -e POSTGRES_DB=apyra_test -p 5432:5432 postgres:16-alpine
+    docker run -d --rm --name apyra-test-redis -p 6379:6379 redis:7-alpine
+
+infra-down:
+    -docker rm -f apyra-test-postgres apyra-test-redis
+
 check: lint typecheck test
+
+# Full pre-release gate. Requires PostgreSQL and Redis (see test-infra).
+release-check: lock-check lint typecheck version-check test test-infra security docs-check build sbom manifest validate-release
+    @echo "RELEASE CHECK OK"
 
 # ----------------------------------------------------------------------
 # Dokumentation
@@ -82,16 +114,23 @@ docs-check:
 # Packaging
 # ----------------------------------------------------------------------
 build:
-    for package in core fastapi storage db auth cache ai observability email channels i18n events security tasks cli application domain messaging workflow; do \
-      uv build --package "apyra-${package}"; \
-    done
-    uv build --package apyra
+    uv build --all-packages
 
-install-test:
+install-test: build
     rm -rf /tmp/apyra-install-test
     uv venv --python 3.12 /tmp/apyra-install-test
     uv pip install --python /tmp/apyra-install-test/bin/python dist/*.whl
-    /tmp/apyra-install-test/bin/python -c "import apyra.core, apyra.fastapi, apyra.db, apyra.auth, apyra.storage, apyra.cache, apyra.ai, apyra.observability, apyra.email, apyra.channels; print('install ok')"
+    /tmp/apyra-install-test/bin/python -c "from scripts.workspace_packages import module_map; import importlib; [importlib.import_module(name) for name in module_map().values()]; print('install ok')"
+
+validate-release: build
+    uv run python scripts/validate_release.py --dist dist
+
+sbom:
+    uv run python scripts/generate_sbom.py --output dist
+
+manifest:
+    uv run python scripts/generate_manifest.py --dist dist
+
 
 # ----------------------------------------------------------------------
 # Aufräumen

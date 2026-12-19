@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -152,3 +153,37 @@ def test_every_public_package_has_a_generated_reference_page() -> None:
         *(f"reference/{package_name}.md" for package_name in package_names),
     }
     assert expected_reference_paths <= navigation_paths
+
+
+def test_docs_workflow_publishes_versioned_documentation() -> None:
+    workflow = yaml.safe_load((ROOT / ".github" / "workflows" / "docs.yml").read_text())
+    deploy = workflow["jobs"]["deploy"]
+
+    assert deploy["permissions"] == {"contents": "write"}
+    checkout = deploy["steps"][0]
+    assert checkout["with"]["persist-credentials"] is False
+    assert checkout["with"]["fetch-depth"] == 0
+
+    runs = "\n".join(step.get("run", "") for step in deploy["steps"])
+    assert "mkdocs build --strict" in runs
+    assert "mike deploy --push" in runs
+    assert "mike set-default --push latest" in runs
+
+    dev = next(
+        step for step in deploy["steps"] if step.get("name") == "Deploy development documentation"
+    )
+    release = next(
+        step for step in deploy["steps"] if step.get("name") == "Deploy release documentation"
+    )
+    assert dev["if"] == "github.ref == 'refs/heads/master'"
+    assert release["if"] == "startsWith(github.ref, 'refs/tags/v')"
+
+
+def test_external_actions_are_pinned_to_commit_shas() -> None:
+    for workflow in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        config = yaml.safe_load(workflow.read_text(encoding="utf-8"))
+        for job in config["jobs"].values():
+            for step in job.get("steps", []):
+                uses = step.get("uses")
+                if uses and not uses.startswith("./"):
+                    assert re.fullmatch(r"[^@]+@[0-9a-f]{40}", uses), (workflow.name, uses)

@@ -15,6 +15,11 @@ on:
         required: false
         type: boolean
         default: false
+      testpypi:
+        description: "Publish to TestPyPI and verify installation without publishing to PyPI"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -91,50 +96,12 @@ jobs:
       - name: Validate release version and metadata
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: python3 scripts/check_release_versions.py --expected "${RELEASE_VERSION}"
+      - run: uv build --all-packages
+      - name: Generate release metadata
         run: |
-          uv run --python 3.12 python - <<'PY'
-          import os
-          import re
-          import tomllib
-          from pathlib import Path
-
-          expected = os.environ["RELEASE_VERSION"]
-          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", expected):
-              raise SystemExit(f"Invalid release version: {expected!r}")
-
-          manifests = sorted(Path("packages").glob("*/pyproject.toml"))
-          if not manifests:
-              raise SystemExit("No package manifests found")
-
-          mismatches = []
-          for manifest in manifests:
-              project = tomllib.loads(manifest.read_text(encoding="utf-8"))["project"]
-              if project["version"] != expected:
-                  mismatches.append(f"{project['name']}: {project['version']}")
-
-          if mismatches:
-              raise SystemExit(
-                  f"Release version {expected!r} does not match package versions: "
-                  + ", ".join(mismatches)
-              )
-
-          meta = tomllib.loads(Path("packages/meta/pyproject.toml").read_text(encoding="utf-8"))
-          core_dependency = meta["project"]["dependencies"][0]
-          expected_range = (
-              f"apyra-core>={expected},<{expected.split('.')[0]}.{int(expected.split('.')[1]) + 1}.0"
-          )
-          if core_dependency != expected_range:
-              raise SystemExit(
-                  f"Metapackage core dependency {core_dependency!r} does not match {expected_range!r}"
-              )
-
-          print(f"Validated {len(manifests)} distributions at version {expected}")
-          PY
-      - run: |
-          for package in application core domain fastapi storage db auth cache ai observability email channels i18n events messaging security tasks cli workflow; do
-            uv build --package "apyra-${package}"
-          done
-          uv build --package apyra
+          python3 scripts/generate_manifest.py --dist dist
+          python3 scripts/generate_sbom.py --output dist
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -166,8 +133,70 @@ jobs:
           python-version: "3.12"
       - run: uv run --no-project --python 3.12 scripts/validate_release.py --dist dist
 
-  publish-core:
+  publish-testpypi:
     needs: [validate, build]
+    if: >-
+      github.repository == 'amariwan/apyra' &&
+      (github.event_name != 'workflow_dispatch' || inputs.testpypi == true || inputs.publish == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: testpypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-distributions
+          path: dist
+      - name: Stage distributions for TestPyPI
+        run: |
+          mkdir -p publish
+          find dist -maxdepth 1 -type f \( -name '*.whl' -o -name '*.tar.gz' \) -exec cp {} publish/ \;
+          test -n "$(find publish -type f -print -quit)"
+      - name: Publish to TestPyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: publish
+          skip-existing: true
+          attestations: false
+
+  verify-testpypi:
+    needs: [publish-testpypi, build]
+    if: >-
+      github.repository == 'amariwan/apyra' &&
+      (github.event_name != 'workflow_dispatch' || inputs.testpypi == true || inputs.publish == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - name: Install apyra[all] from TestPyPI
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          version="${RELEASE_VERSION}"
+          if [ -z "${version}" ]; then
+            echo "Release version is unavailable" >&2
+            exit 1
+          fi
+          uv venv --python 3.12 /tmp/apyra-testpypi
+          uv pip install --python /tmp/apyra-testpypi/bin/python \
+            --index-url https://test.pypi.org/simple/ \
+            --extra-index-url https://pypi.org/simple/ \
+            "apyra[all]==${version}"
+          /tmp/apyra-testpypi/bin/python -c "import apyra.core, apyra.fastapi; print('TestPyPI install ok')"
+
+  publish-core:
+    needs: [validate, verify-testpypi, build]
     if: >-
       github.repository == 'amariwan/apyra' &&
       (github.event_name != 'workflow_dispatch' || inputs.publish == true)
@@ -240,7 +269,7 @@ jobs:
           /tmp/apyra-core-check/bin/python -c "import apyra.core; print('apyra.core import ok')"
 
   publish-leaf:
-    needs: [verify-core, build]
+    needs: [verify-core, verify-testpypi, build]
     if: >-
       github.repository == 'amariwan/apyra' &&
       (github.event_name != 'workflow_dispatch' || inputs.publish == true)
@@ -354,7 +383,7 @@ jobs:
           exit 1
 
   publish-fastapi:
-    needs: [verify-packages, build]
+    needs: [verify-packages, verify-testpypi, build]
     if: >-
       github.repository == 'amariwan/apyra' &&
       (github.event_name != 'workflow_dispatch' || inputs.publish == true)
@@ -427,7 +456,7 @@ jobs:
           /tmp/apyra-fastapi-check/bin/python -c "import apyra.fastapi; print('apyra.fastapi import ok')"
 
   publish-meta:
-    needs: [verify-fastapi, verify-packages, build]
+    needs: [verify-fastapi, verify-packages, verify-testpypi, build]
     if: >-
       github.repository == 'amariwan/apyra' &&
       (github.event_name != 'workflow_dispatch' || inputs.publish == true)

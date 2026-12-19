@@ -202,8 +202,14 @@ def validate_artifact_set(dist: Path) -> None:
         for package in PACKAGES
         for suffix in (".whl", ".tar.gz")
     }
+    # Release metadata travels with the distributions but is not a package artifact.
+    metadata = [
+        path for path in dist.iterdir() if path.name.endswith((".cdx.json", "-manifest.json"))
+    ]
     unexpected = sorted(
-        path.name for path in dist.iterdir() if path not in expected and path.name != ".gitignore"
+        path.name
+        for path in dist.iterdir()
+        if path not in expected and path.name != ".gitignore" and path not in metadata
     )
     if unexpected:
         raise ValueError("Unexpected release artifacts: " + ", ".join(unexpected))
