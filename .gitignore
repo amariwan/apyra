@@ -58,3 +58,15 @@ Thumbs.db
 # Runtime artifacts
 *.rdb
 *.db
+
+# Gas City
+.gc/
+.beads/*
+!.beads/identity.toml
+hooks/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
