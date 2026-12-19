@@ -1,50 +1,74 @@
-# Apyra
+<div align="center">
 
-**Composable infrastructure for FastAPI.**
+<img src="docs/assets/apyra-banner.svg" alt="Apyra — Composable infrastructure for FastAPI" width="100%" />
 
-Build Python backends with explicit, opt-in building blocks for authentication, persistence, storage, messaging, observability, background tasks, and more—without replacing FastAPI.
+<br />
+
+**Ship the application. Compose the infrastructure.**
+
+A modular, async-first Python toolkit that brings explicit infrastructure building blocks to FastAPI — without replacing the framework you already know.
+
+<br />
 
 [![CI](https://github.com/amariwan/apyra/actions/workflows/ci.yml/badge.svg)](https://github.com/amariwan/apyra/actions/workflows/ci.yml)
-[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB)](https://www.python.org/downloads/)
-[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/badge/License-MIT-2A8D76)](LICENSE)
+[![Status](https://img.shields.io/badge/Status-Early%20stage-6E8298)](#project-status)
 
-> **Early-stage project (v0.1.0 source).** Public APIs may change. The Apyra packages are **not yet published to PyPI**; follow the source-checkout quickstart below. CI is a live status indicator, not a guarantee of production readiness.
+[Get started](#quickstart) · [Explore architecture](#architecture) · [Browse examples](#examples) · [Read docs](docs/index.md) · [Contribute](CONTRIBUTING.md)
 
-**[Quickstart](#quickstart)** · **[Examples](#examples)** · **[Architecture](#architecture)** · **[Documentation](docs/index.md)** · **[Contributing](CONTRIBUTING.md)**
+</div>
+
+---
+
+> [!IMPORTANT]
+> **Early-stage project · v0.1.0 source.** Apyra is **not yet published to PyPI**, and its public interfaces may change. The quickstart below uses the repository checkout. A passing CI badge does not mean every optional integration has been validated for production.
 
 ## Why Apyra?
 
-FastAPI already provides routing, dependency injection, and OpenAPI. Apyra focuses on the infrastructure around an API, so you can adopt only the integrations your application needs.
+**FastAPI handles requests beautifully. Production applications need more than request handling.**
 
-- **Start small:** core primitives and FastAPI integration, without pulling in every infrastructure provider.
-- **Compose explicitly:** application factories, adapters, and dependencies are wired intentionally.
-- **Choose your building blocks:** database, authentication, cache, storage, events, messaging, workflows, and more are separate distributions.
-- **Stay typed and async-first:** Python 3.12+, typed public packages (PEP 561), and an async-oriented API design.
+Authentication, persistence, object storage, caching, background work, event delivery, and observability each introduce their own interfaces and lifecycle concerns. Apyra gives you optional, typed components for these responsibilities so you can **compose an application intentionally** rather than adopt an all-or-nothing platform.
 
-Apyra is a **20-distribution uv workspace** under the `apyra.*` Python namespace. It complements FastAPI; it does not replace FastAPI or its ecosystem.
+| | With FastAPI | Add Apyra when you need… |
+| :-- | :-- | :-- |
+| **HTTP** | Routes, dependencies, validation, OpenAPI | App factories and shared HTTP integration |
+| **Security** | Your choice of auth integration | Token validation, authorization primitives, policy composition |
+| **Data** | Your choice of ORM or database client | Async repository and database infrastructure |
+| **Operations** | Your choice of middleware and SDKs | Logging, monitoring, tasks, messaging, and workflows |
+
+**Design principles:** lightweight core · explicit composition · opt-in integrations · async-first · typed APIs.
+
+Apyra is a **20-distribution [uv](https://docs.astral.sh/uv/) workspace** under the `apyra.*` Python namespace. This is a set of independently buildable packages, not 20 dependencies that every application must install.
 
 ## Quickstart
 
-**Requirements:** Python 3.12+ and [uv](https://docs.astral.sh/uv/). These commands run the checked-in source; no PyPI release, Docker, or Devcontainer is required.
+**Prerequisites:** Python 3.12+ and [uv](https://docs.astral.sh/uv/). Docker and Node.js are not needed for this example.
+
+### 1 · Run the minimal API from source
 
 ```bash
 git clone https://github.com/amariwan/apyra.git
 cd apyra
 uv sync --all-packages --all-extras
+
 uv run --project examples/minimal-api uvicorn main:app \
-  --app-dir examples/minimal-api --host 127.0.0.1 --port 5000
+  --app-dir examples/minimal-api \
+  --host 127.0.0.1 --port 5000
 ```
 
-Open [http://127.0.0.1:5000/docs](http://127.0.0.1:5000/docs) for interactive API documentation, or try:
+### 2 · Send your first request
 
 ```bash
 curl --fail http://127.0.0.1:5000/api/hello
 # {"message":"Hello from Apyra"}
 ```
 
-### The application you're running
+Explore the generated OpenAPI UI at **[127.0.0.1:5000/docs](http://127.0.0.1:5000/docs)**.
 
-From [`examples/minimal-api/main.py`](examples/minimal-api/main.py):
+### 3 · See the application code
+
+The example above runs the actual [`examples/minimal-api/main.py`](examples/minimal-api/main.py):
 
 ```python
 from fastapi import APIRouter
@@ -67,101 +91,152 @@ app = create_app(
 )
 ```
 
-For project generation, a protected endpoint, and tests, follow the [five-minute quickstart](docs/getting-started/quickstart.md).
+**What happens here?** You use ordinary FastAPI routes. Apyra's `create_app` assembles an application with the chosen routers and settings. The configured `/api` prefix makes the route available at `/api/hello`. No database, Redis, or authentication provider is required for this example.
 
-## What can you build?
-
-| Need | Apyra packages | Working examples or guides |
-| --- | --- | --- |
-| HTTP application | `apyra-fastapi`, `apyra-core` | [Minimal API](examples/minimal-api) |
-| Authentication and authorization | `apyra-auth`, `apyra-security` | [Authenticated API](examples/authenticated-api) |
-| Database persistence | `apyra-db` | [Database API](examples/database-api) |
-| File and object storage | `apyra-storage` | [Storage API](examples/storage-api) |
-| Caching | `apyra-cache` | [Cache API](examples/cache-api) |
-| Typed events | `apyra-events` | [Events API](examples/events-api) |
-| Messaging, outbox, idempotency | `apyra-messaging` | [Messaging guide](docs/guides/messaging.md) |
-| Background work and workflows | `apyra-tasks`, `apyra-workflow` | [Tasks](docs/guides/tasks.md) · [Workflows](docs/guides/workflow.md) |
-| Logging and instrumentation | `apyra-observability` | [Observability guide](docs/guides/observability.md) |
-
-Other workspace packages cover AI clients, email, realtime channels, internationalization, domain/application contracts, and a developer CLI. See the [package reference](docs/reference/index.md) and [repository packages](packages/) for the full list.
+**Next:** [Five-minute quickstart](docs/getting-started/quickstart.md) · [Installation paths](docs/getting-started/installation.md)
 
 ## Architecture
 
-Apyra separates the HTTP integration from core primitives and optional infrastructure packages.
+Apyra is a collection of **building blocks**, not a new HTTP runtime. Your application chooses its dependencies; the integration packages do not silently enable every provider.
+
+### System composition
 
 ```mermaid
-flowchart TD
-    App["Your FastAPI application"] --> Http["apyra-fastapi"]
-    Http --> Core["apyra-core"]
-    App --> Optional["Opt-in infrastructure packages"]
-    Optional --> Core
-    Optional --> Services["Database · Auth · Storage · Cache · Events · …"]
+flowchart TB
+    A["Your Python / FastAPI application"]
+    F["apyra-fastapi<br/>HTTP integration & app composition"]
+    C["apyra-core<br/>Settings · errors · primitives"]
+
+    subgraph OPTIONAL["Optional application infrastructure"]
+      direction LR
+      SEC["apyra-auth<br/>apyra-security"]
+      DATA["apyra-db<br/>apyra-storage · apyra-cache"]
+      ASYNC["apyra-events<br/>apyra-messaging · apyra-tasks"]
+      OPS["apyra-observability<br/>apyra-workflow · apyra-ai"]
+    end
+
+    A --> F
+    F --> C
+    A -. "opt in" .-> SEC
+    A -. "opt in" .-> DATA
+    A -. "opt in" .-> ASYNC
+    A -. "opt in" .-> OPS
+
+    classDef app fill:#132f43,stroke:#58c6c0,color:#f4fafc,stroke-width:2px;
+    classDef primary fill:#233e51,stroke:#75b5d5,color:#fff;
+    classDef optional fill:#eef7f7,stroke:#68a8a3,color:#183640;
+    class A app;
+    class F,C primary;
+    class SEC,DATA,ASYNC,OPS optional;
 ```
 
-This diagram illustrates **how you compose Apyra**, not every package-to-package dependency.
+**How to read this:** solid arrows show the basic HTTP composition. Dashed arrows show optional adoption by the application, not a literal dependency graph. Each optional module provides contracts or adapters for a specific infrastructure concern.
 
-- `apyra-core` does not depend on FastAPI or optional infrastructure providers.
-- Packages use the [PEP 420](https://peps.python.org/pep-0420/) implicit `apyra` namespace.
-- The `apyra` metapackage provides installation bundles, including optional extras.
-- Packages are independently buildable, but compatibility and APIs are still being stabilized.
+### From HTTP request to response
 
-Read the [architecture overview](docs/architecture/overview.md) for boundaries and dependency details.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Client
+    participant App as FastAPI / Apyra app
+    participant Router as FastAPI router
+    participant Logic as Application logic
+
+    Client->>App: GET /api/hello
+    App->>Router: Route /api/hello
+    Router->>Logic: hello()
+    Logic-->>Router: {"message": "Hello from Apyra"}
+    Router-->>App: JSON response
+    App-->>Client: HTTP 200
+```
+
+This diagram illustrates the [minimal example](examples/minimal-api/main.py); it does **not** imply extra middleware, database calls, or background workers.
+
+### Modular package boundaries
+
+```mermaid
+flowchart LR
+    M["apyra metapackage"] --> C["apyra-core"]
+    M -. "web extra" .-> F["apyra-fastapi"]
+    F --> C
+    F --> AUTH["apyra-auth"]
+    APP["Consumer application"] --> F
+    APP -. "selects" .-> DB["apyra-db"]
+    APP -. "selects" .-> STORAGE["apyra-storage"]
+    APP -. "selects" .-> EV["apyra-events"]
+
+    classDef core fill:#163d4b,stroke:#54c6b7,color:#fff;
+    classDef integration fill:#e7f2f7,stroke:#6ca9ca,color:#153445;
+    class C core;
+    class M,F,AUTH,APP,DB,STORAGE,EV integration;
+```
+
+This focused dependency sketch highlights the metapackage, the FastAPI integration, and selected opt-in packages. For the full architecture, see the [architecture overview](docs/architecture/overview.md) and [repository architecture source](docs/architecture/apyra-architecture.mmd).
+
+## Choose only what you need
+
+| Capability | Modules | Learn with |
+| :-- | :-- | :-- |
+| **API foundation** | `apyra-core`, `apyra-fastapi` | [Minimal API](examples/minimal-api) |
+| **Authentication & policy** | `apyra-auth`, `apyra-security` | [Authenticated API](examples/authenticated-api) |
+| **Persistence** | `apyra-db` | [Database API](examples/database-api) |
+| **Storage & caching** | `apyra-storage`, `apyra-cache` | [Storage](examples/storage-api) · [Cache](examples/cache-api) |
+| **Events & messaging** | `apyra-events`, `apyra-messaging` | [Events](examples/events-api) · [Messaging guide](docs/guides/messaging.md) |
+| **Background work** | `apyra-tasks`, `apyra-workflow` | [Tasks](docs/guides/tasks.md) · [Workflow](docs/guides/workflow.md) |
+| **Operations** | `apyra-observability` | [Observability guide](docs/guides/observability.md) |
+| **Other integrations** | `apyra-ai`, `apyra-email`, `apyra-channels`, `apyra-i18n` | [Package reference](docs/reference/index.md) |
+| **Application structure** | `apyra-domain`, `apyra-application`, `apyra-cli` | [Architecture](docs/architecture/overview.md) |
+
+**Note:** Feature depth and production guarantees vary by package. Review package documentation and the [release readiness assessment](docs/release/readiness-assessment.md) before relying on optional integrations.
 
 ## Examples
 
-Start with the [minimal API](examples/minimal-api), then explore:
+| Example | What it demonstrates |
+| :-- | :-- |
+| [Minimal API](examples/minimal-api) | Small application using `create_app` |
+| [Authenticated API](examples/authenticated-api) | JWT issuance and role/scope guards |
+| [Database API](examples/database-api) | SQLite repositories and CRUD |
+| [Storage API](examples/storage-api) | Local filesystem upload/download |
+| [Cache API](examples/cache-api) | Caching decorator |
+| [Events API](examples/events-api) | Typed event bus |
+| [Enterprise reference](examples/enterprise-reference) | Broader integration example |
 
-- [Authentication with JWT and role/scope guards](examples/authenticated-api)
-- [SQLite repositories and CRUD](examples/database-api)
-- [Filesystem upload and download](examples/storage-api)
-- [Response caching](examples/cache-api)
-- [Typed event bus](examples/events-api)
-- [Enterprise reference application](examples/enterprise-reference)
+The [quickstart guide](docs/getting-started/quickstart.md) also demonstrates a generated project and its first test.
 
-See the [installation guide](docs/getting-started/installation.md) for the current supported setup.
+## Developing Apyra
 
-## Development
-
-Apyra uses **uv**, **Ruff**, **ty**, and **pytest**. [just](https://github.com/casey/just) is an optional shortcut for the repository's common tasks.
+The repository uses [uv](https://docs.astral.sh/uv/), [Ruff](https://docs.astral.sh/ruff/), [ty](https://docs.astral.sh/ty/), and [pytest](https://docs.pytest.org/). [just](https://github.com/casey/just) provides optional task shortcuts.
 
 ```bash
 uv sync --all-packages --all-extras
-uv run ruff check .
-uv run ruff format --check .
-uv run ty check
-uv run pytest
+just check       # Ruff + ty + full pytest run
+just docs-build  # Strict MkDocs build
+just build       # Build all publishable distributions
 ```
 
-With `just` installed, `just check` runs linting, type checking, and pytest. For the full release criteria, consult the [release readiness guide](docs/release/readiness-assessment.md). Some infrastructure tests need PostgreSQL or Redis; a skipped test does not count as validation of that integration.
+Without `just`, use `uv run ruff check .`, `uv run ruff format --check .`, `uv run ty check`, and `uv run pytest` directly.
 
-To build and inspect the documentation:
+**Integration tests:** PostgreSQL and Redis scenarios may require extra services. Skipped tests are not proof those integrations work. See the [testing guide](docs/guides/testing.md) and [release validation](docs/release/validation.md).
 
-```bash
-just docs-build
-just docs-serve
-```
+## Project status
 
-The MkDocs site is currently maintained in this repository; a public documentation site is not yet available.
+**Apyra is early-stage software, currently at v0.1.0 in source.** APIs may change and there is no verified public package-index release. The project's CI and publishing workflows exist, but they are not a substitute for an audited release.
 
-## Status and roadmap
+- [Changelog](CHANGELOG.md) — changes and compatibility notes
+- [Release readiness](docs/release/readiness-assessment.md) — what must pass before publishing
+- [Release runbook](docs/release/runbook.md) — validation and publishing process
+- [Documentation](docs/index.md) — current source-hosted docs
 
-**Status: early-stage.** This repository contains v0.1.0 source code, examples, documentation, and CI/release workflows. **No public PyPI or GitHub release is claimed here.** Review [CHANGELOG.md](CHANGELOG.md) for changes and the [release runbook](docs/release/runbook.md) for publication criteria.
+The next milestones are API stabilization, independently validated distributions, a public release, and hosted versioned documentation.
 
-Current priorities:
+## Community
 
-- Stabilize public package APIs and compatibility guarantees.
-- Complete release validation and publish the first PyPI distributions.
-- Improve package-level documentation and independent installation guidance.
-- Publish versioned documentation.
+Have a question, found a bug, or want to contribute?
 
-## Contributing and support
+[Open an issue](https://github.com/amariwan/apyra/issues) · [Start a discussion](https://github.com/amariwan/apyra/discussions) · [Read contributing guidelines](CONTRIBUTING.md)
 
-Contributions and feedback are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md), and the [testing guide](docs/guides/testing.md) before opening a PR.
-
-- [Issues](https://github.com/amariwan/apyra/issues) — bugs and feature requests
-- [Discussions](https://github.com/amariwan/apyra/discussions) — questions and design ideas
-- [Security policy](SECURITY.md) — report vulnerabilities privately, not in public issues
+For vulnerabilities, follow [SECURITY.md](SECURITY.md) rather than filing a public issue. Contributions are covered by the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-Apyra is licensed under the [MIT License](LICENSE).
+Apyra is open source under the [MIT License](LICENSE).
