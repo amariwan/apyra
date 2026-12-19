@@ -32,7 +32,7 @@ docs = [
 Homepage = "https://github.com/amariwan/apyra"
 Repository = "https://github.com/amariwan/apyra"
 Issues = "https://github.com/amariwan/apyra/issues"
-Documentation = "https://github.com/amariwan/apyra/tree/main/docs"
+Documentation = "https://github.com/amariwan/apyra/tree/master/docs"
 
 [tool.uv.workspace]
 members = ["packages/*"]

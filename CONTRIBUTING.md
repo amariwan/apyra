@@ -16,7 +16,7 @@ uv sync --all-packages --all-extras
 
 ## Development workflow
 
-1. Create a branch from `main`.
+1. Create a branch from `master`.
 2. Make your change in the smallest possible scope.
 3. Add or update tests for the behaviour you change.
 4. Run the quality gates:

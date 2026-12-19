@@ -113,8 +113,8 @@ deployment.
 
 ## Documentation
 
-See [`examples/minimal-api`](https://github.com/amariwan/apyra/tree/main/examples/minimal-api) and
-[`examples/authenticated-api`](https://github.com/amariwan/apyra/tree/main/examples/authenticated-api).
+See [`examples/minimal-api`](https://github.com/amariwan/apyra/tree/master/examples/minimal-api) and
+[`examples/authenticated-api`](https://github.com/amariwan/apyra/tree/master/examples/authenticated-api).
 
 ## License
 

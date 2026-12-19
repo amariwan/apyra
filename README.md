@@ -4,7 +4,7 @@
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/amariwan/apyra?style=social)](https://github.com/amariwan/apyra/stargazers)
-[![Last Commit](https://img.shields.io/github/last-commit/amariwan/apyra)](https://github.com/amariwan/apyra/commits/main)
+[![Last Commit](https://img.shields.io/github/last-commit/amariwan/apyra)](https://github.com/amariwan/apyra/commits/master)
 
 > Modular Python framework for building FastAPI applications with explicit, composable infrastructure.
 

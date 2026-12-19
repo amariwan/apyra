@@ -45,12 +45,12 @@ Each PyPI project must use trusted publishing with:
 Recommended environment protections:
 
 - Required reviewers for production releases.
-- Deployment branches restricted to `main` and release tags.
+- Deployment branches restricted to `master` and release tags.
 - No long-lived PyPI API tokens in GitHub secrets.
 
 ## Release preparation
 
-1. Ensure `main` is clean and up to date.
+1. Ensure `master` is clean and up to date.
 2. Update all package versions consistently.
 3. Run local quality gates:
 

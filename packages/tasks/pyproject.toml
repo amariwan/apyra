@@ -19,7 +19,7 @@ taskiq = ["taskiq>=0.11.0"]
 Homepage = "https://github.com/amariwan/apyra"
 Repository = "https://github.com/amariwan/apyra"
 Issues = "https://github.com/amariwan/apyra/issues"
-Documentation = "https://github.com/amariwan/apyra/tree/main/docs"
+Documentation = "https://github.com/amariwan/apyra/tree/master/docs"
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14"]
