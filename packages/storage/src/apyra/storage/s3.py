@@ -24,9 +24,9 @@ class S3StorageClient(StorageClient):
             raise StorageConfigError("s3 bucket is required")
 
         try:
-            import boto3  # pyright: ignore[reportMissingImports, reportMissingTypeStubs]
-            from botocore.config import Config  # pyright: ignore[reportMissingImports, reportMissingTypeStubs]
-            from botocore.exceptions import ClientError  # pyright: ignore[reportMissingImports, reportMissingTypeStubs]
+            import boto3
+            from botocore.config import Config
+            from botocore.exceptions import ClientError
         except ModuleNotFoundError as exc:
             if exc.name not in {"boto3", "botocore"}:
                 raise

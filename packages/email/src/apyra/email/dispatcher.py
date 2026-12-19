@@ -56,10 +56,11 @@ class CeleryEmailQueue:
 
     async def enqueue(self, message: EmailMessage) -> None:
         """Submit a serialized message to Celery without blocking the event loop."""
+        kwargs: dict[str, object] = {"message": message.to_payload()}
         send = partial(
             self._celery_app.send_task,
             self._task_name,
-            kwargs={"message": message.to_payload()},
+            kwargs=kwargs,
         )
         await asyncio.to_thread(send)
 

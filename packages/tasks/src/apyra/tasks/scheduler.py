@@ -1,7 +1,5 @@
 """Optional scheduler adapter for Apyra tasks."""
 
-# pyright: reportMissingTypeStubs=false
-
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable

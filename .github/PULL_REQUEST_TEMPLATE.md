@@ -10,8 +10,7 @@ What does this PR do and why?
 
 - [ ] `uv run ruff check .`
 - [ ] `uv run ruff format --check .`
-- [ ] `uv run mypy`
-- [ ] `uv run pyright`
+- [ ] `uv run ty check`
 - [ ] `uv run pytest`
 
 ## Documentation

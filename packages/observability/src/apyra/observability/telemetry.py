@@ -1,7 +1,5 @@
 """Optional OpenTelemetry integration for Apyra."""
 
-# pyright: reportMissingTypeStubs=false
-
 from __future__ import annotations
 
 import logging
@@ -18,11 +16,11 @@ try:
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import BatchSpanProcessor
 except ImportError:  # pragma: no cover
-    trace = None  # type: ignore
-    Resource = None  # type: ignore
-    TracerProvider = None  # type: ignore
-    BatchSpanProcessor = None  # type: ignore
-    OTLPSpanExporter = None  # type: ignore
+    trace = None
+    Resource = None
+    TracerProvider = None
+    BatchSpanProcessor = None
+    OTLPSpanExporter = None
 
 
 def configure_opentelemetry(service_name: str, otlp_endpoint: str | None = None) -> None:

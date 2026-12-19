@@ -19,8 +19,8 @@ CI, linting, typing, tests, and security tooling as the source of truth.
 Apyra is a Python 3.12+ `uv` workspace monorepo with independently
 publishable packages under `packages/`. Its existing engineering contract
 already covers architecture boundaries, security, testing, release validation,
-Devcontainer usage, and agent workflow. CI runs Ruff, formatting, mypy,
-Pyright, pytest, documentation, dependency, and Bandit checks.
+Devcontainer usage, and agent workflow. CI runs Ruff, formatting, ty,
+pytest, documentation, dependency, and Bandit checks.
 
 The repository had no tracked Claude configuration, project Codex agents,
 project MCP configuration, or project hooks before this integration. The
@@ -130,8 +130,7 @@ repeatable before/after task benchmark exists.
 - Native ECC plugin add: PASS (`ecc@ecc`, version `2.2.3`).
 - ECC cache reference check: PASS.
 - Project TOML regression tests: PASS (`2 passed`).
-- Existing Apyra quality gates: PASS (`just check`; Ruff, format, mypy, Pyright,
-  and `609 passed`, `24 skipped`).
+- Existing Apyra quality gates: PASS (`just check`; Ruff, format, ty, and the pytest suite).
 - Documentation gates: PASS (`just docs-check`; documentation tests and strict
   MkDocs build).
 - `codex plugin list --json`: currently blocked by a pre-existing malformed

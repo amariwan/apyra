@@ -28,7 +28,8 @@ def _make_key(
         bound = signature.bind(*args, **kwargs)
         bound.apply_defaults()
         arguments_hash = hashlib.sha256(repr(bound.arguments).encode("utf-8")).hexdigest()
-        value = f"{func.__module__}.{func.__qualname__}:{arguments_hash}"
+        qualname = getattr(func, "__qualname__", type(func).__qualname__)
+        value = f"{func.__module__}.{qualname}:{arguments_hash}"
     return str(value)
 
 
@@ -68,7 +69,7 @@ def cached(
             )
             return result
 
-        return wrapper  # type: ignore[return-value]
+        return cast(_F, wrapper)
 
     return decorator
 

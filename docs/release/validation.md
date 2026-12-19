@@ -68,7 +68,7 @@ RELEASE VALIDATION OK
 
 ## Quality gates
 
-Artifact validation is one release gate. It does not replace Ruff, formatting, mypy, Pyright, the
+Artifact validation is one release gate. It does not replace Ruff, formatting, ty, the
 complete pytest suite, security scans, infrastructure integration tests, or documentation validation.
 Use the [release runbook](runbook.md) and record current counts rather than retaining stale totals in
 this page.

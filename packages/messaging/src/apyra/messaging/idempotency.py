@@ -229,8 +229,8 @@ try:  # pragma: no cover - exercised only when SQLAlchemy is installed
             await self.complete(message_id)
 
 except ImportError:  # pragma: no cover
-    IdempotencyRecord = None  # type: ignore[misc, assignment]
-    PostgresIdempotencyStore = None  # type: ignore[misc, assignment]
+    IdempotencyRecord: Any = None
+    PostgresIdempotencyStore: Any = None
 
 
 __all__ = [

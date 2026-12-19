@@ -34,7 +34,7 @@ class FakeCeleryApp:
 
 
 def _settings(**values: Any) -> EmailSettings:
-    return EmailSettings(_env_file=None, _env_prefix="APYRA_EMAIL_FACTORY_TEST_", **values)  # pyright: ignore[reportCallIssue]
+    return EmailSettings(_env_file=None, _env_prefix="APYRA_EMAIL_FACTORY_TEST_", **values)
 
 
 def test_email_settings_repr_redacts_credentials_without_changing_values() -> None:
@@ -256,7 +256,7 @@ async def test_build_queue_uses_celery_and_closes_client(monkeypatch: pytest.Mon
     )
     celery_app = FakeCeleryApp()
     celery_module = ModuleType("celery.app.base")
-    celery_module.Celery = lambda _name, *, broker: celery_app  # type: ignore[attr-defined]
+    monkeypatch.setattr(celery_module, "Celery", lambda _name, *, broker: celery_app, raising=False)
     monkeypatch.setattr(factory, "get_email_settings", lambda: settings)
 
     def import_celery(_name: str) -> ModuleType:

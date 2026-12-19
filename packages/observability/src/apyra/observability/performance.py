@@ -114,7 +114,8 @@ class PerformanceMonitor:
         import inspect
 
         def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
-            operation = name or f"{func.__module__}.{func.__qualname__}"
+            qualname = getattr(func, "__qualname__", type(func).__qualname__)
+            operation = name or f"{func.__module__}.{qualname}"
 
             if inspect.iscoroutinefunction(func):
 

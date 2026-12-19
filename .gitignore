@@ -31,8 +31,6 @@ coverage.xml
 
 # Linters / type checkers
 .ruff_cache/
-.mypy_cache/
-.pyright_cache/
 .pytype/
 
 # Jupyter

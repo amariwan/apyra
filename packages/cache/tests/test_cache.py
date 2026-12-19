@@ -122,7 +122,7 @@ def test_memcached_backend_does_not_require_redis(
         addresses.append(address)
         return client
 
-    base_module.Client = create_client  # type: ignore[attr-defined]
+    monkeypatch.setattr(base_module, "Client", create_client, raising=False)
     client_module = ModuleType("pymemcache.client")
     package_module = ModuleType("pymemcache")
     monkeypatch.setitem(sys.modules, "pymemcache", package_module)
@@ -151,8 +151,8 @@ def test_memcached_backend_does_not_require_redis(
     factory.get_cache.cache_clear()
     try:
         cache = factory.get_cache()
-        assert cache._client is client  # type: ignore[attr-defined]
-        assert cache._allow_server_flush is True  # type: ignore[attr-defined]
+        assert cache._client is client  # ty: ignore[missing-attribute]
+        assert cache._allow_server_flush is True  # ty: ignore[missing-attribute]
         assert addresses == [expected_address]
     finally:
         factory.get_cache.cache_clear()
@@ -244,7 +244,7 @@ def test_redis_backend_uses_configured_url_and_options(monkeypatch: pytest.Monke
             return client
 
     redis_module = ModuleType("redis.asyncio")
-    redis_module.Redis = RedisFactory  # type: ignore[attr-defined]
+    monkeypatch.setattr(redis_module, "Redis", RedisFactory, raising=False)
     monkeypatch.setattr(cache_factory, "get_cache_settings", lambda: settings)
 
     def import_redis(_name: str) -> ModuleType:

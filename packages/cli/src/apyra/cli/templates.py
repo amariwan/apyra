@@ -42,21 +42,15 @@ dev = [
     "pytest>=9.0.0",
     "httpx>=0.28.0",
     "ruff>=0.17.0",
-    "mypy>=2.4.0",
-    "pyright>=1.1.0",
+    "ty>=1.5.0",
 ]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
 
-[tool.mypy]
-python_version = "3.12"
-strict = true
-
-[tool.pyright]
-pythonVersion = "3.12"
-typeCheckingMode = "basic"
+[tool.ty.environment]
+python-version = "3.12"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
@@ -197,21 +191,15 @@ dev = [
     "pytest>=9.0.0",
     "httpx>=0.28.0",
     "ruff>=0.17.0",
-    "mypy>=2.4.0",
-    "pyright>=1.1.0",
+    "ty>=1.5.0",
 ]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
 
-[tool.mypy]
-python_version = "3.12"
-strict = true
-
-[tool.pyright]
-pythonVersion = "3.12"
-typeCheckingMode = "basic"
+[tool.ty.environment]
+python-version = "3.12"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

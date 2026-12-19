@@ -111,7 +111,8 @@ class _HttpBackend:
             import httpx
         except ImportError as exc:
             raise RuntimeError("HTTP email providers require the 'httpx' project extra") from exc
-        return httpx.AsyncClient(timeout=self._timeout, transport=self._transport)  # type: ignore[arg-type]
+        transport = cast(Any, self._transport)
+        return httpx.AsyncClient(timeout=self._timeout, transport=transport)
 
 
 class SendGridEmailBackend(_HttpBackend):
@@ -260,7 +261,7 @@ class SESEmailBackend:
         client = self._client
         if client is None:
             try:
-                import boto3  # pyright: ignore[reportMissingTypeStubs]
+                import boto3
             except ModuleNotFoundError as exc:
                 if exc.name != "boto3":
                     raise

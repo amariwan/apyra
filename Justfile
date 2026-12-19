@@ -60,15 +60,10 @@ fix:
     uv run ruff check --fix .
     just fmt
 
-mypy:
-    uv run mypy
+typecheck:
+    uv run ty check
 
-pyright:
-    uv run pyright
-
-typecheck: mypy pyright
-
-check: lint mypy pyright test
+check: lint typecheck test
 
 # ----------------------------------------------------------------------
 # Dokumentation
@@ -94,15 +89,15 @@ build:
 
 install-test:
     rm -rf /tmp/apyra-install-test
-    python3.12 -m venv /tmp/apyra-install-test
-    /tmp/apyra-install-test/bin/pip install dist/*.whl
+    uv venv --python 3.12 /tmp/apyra-install-test
+    uv pip install --python /tmp/apyra-install-test/bin/python dist/*.whl
     /tmp/apyra-install-test/bin/python -c "import apyra.core, apyra.fastapi, apyra.db, apyra.auth, apyra.storage, apyra.cache, apyra.ai, apyra.observability, apyra.email, apyra.channels; print('install ok')"
 
 # ----------------------------------------------------------------------
 # Aufräumen
 # ----------------------------------------------------------------------
 clean:
-    rm -rf .venv .pytest_cache .ruff_cache .mypy_cache .pyright_cache \
+    rm -rf .venv .pytest_cache .ruff_cache \
            dist build site htmlcov coverage.xml
     find . -type d -name "__pycache__" -exec rm -rf {} +
     find . -type f \( -name "*.pyc" -o -name "*.pyo" \) -delete

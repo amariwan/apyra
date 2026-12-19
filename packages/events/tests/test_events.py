@@ -84,7 +84,7 @@ def test_in_memory_event_bus_requires_positive_concurrency() -> None:
 
 def test_redis_stream_event_bus_requires_positive_concurrency() -> None:
     with pytest.raises(ValueError, match="max_concurrency must be positive"):
-        RedisStreamEventBus(object(), max_concurrency=0)  # type: ignore[arg-type]
+        RedisStreamEventBus(object(), max_concurrency=0)  # ty: ignore[invalid-argument-type]
 
 
 @pytest.mark.asyncio
@@ -116,7 +116,7 @@ async def test_redis_publish_waits_for_subscriber_cursor_initialization() -> Non
             return None
 
     client = StartupRaceClient()
-    bus = RedisStreamEventBus(client)  # type: ignore[arg-type]
+    bus = RedisStreamEventBus(client)  # ty: ignore[invalid-argument-type]
     handled = asyncio.Event()
 
     async def handler(_event: Event) -> None:
@@ -369,7 +369,7 @@ async def test_broker_event_buses_offload_sync_handlers(
         monkeypatch.setattr("apyra.events.rabbitmq.aio_pika", object())
         bus = RabbitMQEventBus(connection=object())
     else:
-        bus = RedisStreamEventBus(object())  # type: ignore[arg-type]
+        bus = RedisStreamEventBus(object())  # ty: ignore[invalid-argument-type]
 
     await bus._dispatch([handler], Event(name="created", payload={}))
 
@@ -889,7 +889,7 @@ async def test_redis_stream_waits_for_sibling_handlers_before_retry(
         async def aclose(self) -> None:
             return None
 
-    bus = RedisStreamEventBus(SingleEventClient())  # type: ignore[arg-type]
+    bus = RedisStreamEventBus(SingleEventClient())  # ty: ignore[invalid-argument-type]
     sibling_started = asyncio.Event()
     release_sibling = asyncio.Event()
     delivered = asyncio.Event()
@@ -983,7 +983,7 @@ async def test_redis_stream_skips_invalid_utf8_fields_and_continues() -> None:
             return None
 
     client = MalformedThenValidRedisClient()
-    bus = RedisStreamEventBus(client)  # type: ignore[arg-type]
+    bus = RedisStreamEventBus(client)  # ty: ignore[invalid-argument-type]
     seen: list[str] = []
 
     async def handler(event: Event) -> None:
@@ -1024,7 +1024,7 @@ async def test_redis_stream_defaults_deeply_nested_payload_and_continues() -> No
             return None
 
     client = DeepPayloadThenValidRedisClient()
-    bus = RedisStreamEventBus(client)  # type: ignore[arg-type]
+    bus = RedisStreamEventBus(client)  # ty: ignore[invalid-argument-type]
     payloads: list[dict[str, object]] = []
 
     async def handler(event: Event) -> None:

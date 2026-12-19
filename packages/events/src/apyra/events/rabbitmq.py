@@ -109,6 +109,7 @@ class RabbitMQEventBus:
         while not self._closed:
             try:
                 await self._connect()
+                assert self._queue is not None  # _connect declares the queue
                 async with self._queue.iterator() as queue_iter:
                     async for message in queue_iter:
                         try:

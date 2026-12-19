@@ -121,7 +121,7 @@ def test_in_memory_session_store_expires_and_revokes_sessions(
 
     class FrozenDateTime(datetime):
         @classmethod
-        def now(cls, tz: tzinfo | None = None) -> datetime:
+        def now(cls, tz: tzinfo | None = None) -> datetime:  # ty: ignore[incompatible-method-override]
             return clock[0]
 
     monkeypatch.setattr("apyra.auth.policy.datetime", FrozenDateTime)
@@ -154,7 +154,7 @@ def test_in_memory_session_store_expires_and_revokes_sessions(
 @pytest.mark.parametrize("ttl_seconds", [0, -1, True, 1.5])
 def test_in_memory_session_store_rejects_invalid_ttl(ttl_seconds: object) -> None:
     with pytest.raises(ValueError, match="ttl_seconds must be a positive integer"):
-        InMemorySessionStore().create({}, ttl_seconds=ttl_seconds)  # type: ignore[arg-type]
+        InMemorySessionStore().create({}, ttl_seconds=ttl_seconds)  # ty: ignore[invalid-argument-type]
 
 
 def test_in_memory_session_store_returns_isolated_session_snapshots() -> None:

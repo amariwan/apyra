@@ -121,7 +121,7 @@ def test_refresh_reuse_revokes_rotated_access_through_its_expiration(
 ) -> None:
     class ControlledDateTime(datetime):
         @classmethod
-        def now(cls, tz: tzinfo | None = None) -> datetime:
+        def now(cls, tz: tzinfo | None = None) -> datetime:  # ty: ignore[incompatible-method-override]
             return datetime.fromtimestamp(current_time[0], tz=tz)
 
     current_time = [int(time.time())]

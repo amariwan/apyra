@@ -14,7 +14,7 @@ assessment; the authoritative, reproducible commands live in the [release runboo
 | Lockfile freshness | `uv lock --check` | PASS |
 | Lint | `uv run ruff check .` | PASS |
 | Formatting | `uv run ruff format --check .` | PASS |
-| Type checking | `uv run mypy` and `uv run pyright` | PASS |
+| Type checking | `uv run ty check` | PASS |
 | Unit and integration tests | `uv run pytest` (Python 3.12 and 3.13) | PASS |
 | Security audit | `uv run pip-audit` and `uv run bandit -r packages -ll -q` | PASS |
 | Package build | `uv build --package ...` for all 20 distributions | PASS |

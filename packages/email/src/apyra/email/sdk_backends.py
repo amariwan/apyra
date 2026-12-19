@@ -23,8 +23,8 @@ class SendGridSDKEmailBackend:
             return
 
         try:
-            import sendgrid  # pyright: ignore[reportMissingImports, reportMissingTypeStubs]
-            from sendgrid.helpers.mail import (  # pyright: ignore[reportMissingImports, reportMissingTypeStubs]
+            import sendgrid
+            from sendgrid.helpers.mail import (
                 Content,
                 Email,
                 Mail,
@@ -69,7 +69,7 @@ class PostmarkSDKEmailBackend:
             return
 
         try:
-            from postmarker.core import PostmarkClient  # pyright: ignore[reportMissingImports, reportMissingTypeStubs]
+            from postmarker.core import PostmarkClient
         except ModuleNotFoundError as exc:
             if exc.name != "postmarker":
                 raise
@@ -105,7 +105,7 @@ class BrevoSDKEmailBackend:
             return
 
         try:
-            import sib_api_v3_sdk  # pyright: ignore[reportMissingImports, reportMissingTypeStubs]
+            import sib_api_v3_sdk
         except ModuleNotFoundError as exc:
             if exc.name != "sib_api_v3_sdk":
                 raise
@@ -143,7 +143,7 @@ class MailgunSDKEmailBackend:
             return
 
         try:
-            import mailgun  # pyright: ignore[reportMissingImports, reportMissingTypeStubs]
+            import mailgun
         except ModuleNotFoundError as exc:
             if exc.name != "mailgun":
                 raise

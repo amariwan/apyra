@@ -98,7 +98,8 @@ def repeat_every(
                 if on_complete is not None:
                     await _run_callback(on_complete)
 
-            task = asyncio.create_task(loop(), name=f"apyra.repeat_every:{func.__qualname__}")
+            qualname = getattr(func, "__qualname__", type(func).__qualname__)
+            task = asyncio.create_task(loop(), name=f"apyra.repeat_every:{qualname}")
             return task if return_task_handle else None
 
         return wrapped

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import builtins
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -115,7 +116,7 @@ class Repository(Generic[ModelT]):  # noqa: UP046
         limit: int = 100,
         offset: int = 0,
         scope: Callable[[Any], Any] | None = None,
-    ) -> list[ModelT]:
+    ) -> builtins.list[ModelT]:
         """Return filtered, ordered rows within the requested offset window."""
         statement = select(self.model)
         statement = self._apply_filters(statement, filters)

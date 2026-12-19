@@ -125,7 +125,7 @@ def test_revocation_stays_effective_through_jwt_expiration_leeway(
 
     class FrozenDateTime(datetime):
         @classmethod
-        def now(cls, tz: tzinfo | None = None) -> datetime:
+        def now(cls, tz: tzinfo | None = None) -> datetime:  # ty: ignore[incompatible-method-override]
             return datetime.fromtimestamp(clock[0], tz=tz)
 
     monkeypatch.setattr("apyra.auth.tokens.time.time", lambda: clock[0])

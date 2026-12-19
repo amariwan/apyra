@@ -33,7 +33,7 @@ def get_cache() -> AsyncCache:
 
     if settings.cache_backend is CacheBackend.MEMCACHED:
         try:
-            import pymemcache.client.base as memcached_module  # pyright: ignore[reportMissingImports, reportMissingTypeStubs]
+            import pymemcache.client.base as memcached_module
         except ModuleNotFoundError as exc:
             if exc.name != "pymemcache":
                 raise

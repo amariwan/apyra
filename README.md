@@ -31,8 +31,8 @@ FastAPI already provides routing, dependency injection, and OpenAPI. Apyra is **
   globals or magic.
 - **Independently publishable.** Every package ships its own wheel; pin and upgrade them
   separately.
-- **Typed distributions.** Inline PEP 561 types ship with each code package; mypy and Pyright
-  run in CI across the configured package sets.
+- **Typed distributions.** Inline PEP 561 types ship with each code package; ty runs in CI
+  across the configured package sets.
 - **Production-oriented.** Async database repositories, JWT/OAuth2/RBAC, storage contracts,
   cache decorators, observability primitives, typed events, and background task adapters.
 
@@ -98,7 +98,7 @@ uv sync --all-packages --all-extras
 just check
 ```
 
-The `just check` recipe runs lint, mypy, Pyright, and the complete pytest suite. Marker-filtered test
+The `just check` recipe runs lint, ty, and the complete pytest suite. Marker-filtered test
 recipes are not substitutes for the full suite. Infrastructure skips are unverified scenarios.
 
 ## Documentation

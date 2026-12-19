@@ -6,7 +6,7 @@ Run project validation natively (no Docker or Devcontainer required):
 just check
 ```
 
-The full gate runs Ruff lint/format checks, mypy, Pyright, and the complete pytest suite. Focused
+The full gate runs Ruff lint/format checks, ty, and the complete pytest suite. Focused
 commands are useful during development but do not replace the final suite:
 
 ```bash

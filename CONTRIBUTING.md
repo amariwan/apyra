@@ -6,7 +6,7 @@ keep changes small, scoped, and consistent with the existing conventions.
 ## Prerequisites
 
 - Python ≥ 3.12
-- [uv](https://docs.astral.sh/uv/) (recommended) or pip
+- [uv](https://docs.astral.sh/uv/)
 
 ## Setup
 
@@ -24,8 +24,7 @@ uv sync --all-packages --all-extras
    ```bash
    uv run ruff check .
    uv run ruff format --check .
-   uv run mypy
-   uv run pyright
+   uv run ty check
    uv run pytest
    ```
 
@@ -38,6 +37,7 @@ uv sync --all-packages --all-extras
 - Use PEP 420 implicit namespace packages: no `apyra/__init__.py` anywhere.
 - Settings use pydantic-settings with the `APYRA_` env prefix.
 - Ruff: line-length 100, target py312.
+- Type checking: ty.
 - Prefer small, composable functions and explicit dependencies.
 
 ## Tests

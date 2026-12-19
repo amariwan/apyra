@@ -33,8 +33,9 @@ def test_tenant_context_requires_explicit_context() -> None:
 def test_tenant_context_is_request_scoped() -> None:
     token = set_current_tenant(TenantContext(tenant_id="tenant-a"))
     try:
-        assert get_current_tenant() is not None
-        assert get_current_tenant().tenant_id == "tenant-a"  # type: ignore[union-attr]
+        tenant = get_current_tenant()
+        assert tenant is not None
+        assert tenant.tenant_id == "tenant-a"
     finally:
         reset_current_tenant(token)
     assert get_current_tenant() is None

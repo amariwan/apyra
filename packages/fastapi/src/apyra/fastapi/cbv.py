@@ -13,7 +13,7 @@ def _route_decorator(
     method: str, path: str, **kwargs: Any
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
-        func.__cbv_route__ = (method.upper(), path, kwargs)  # type: ignore[attr-defined]
+        cast(Any, func).__cbv_route__ = (method.upper(), path, kwargs)
         return func
 
     return decorator
@@ -75,7 +75,7 @@ def cbv(router: APIRouter) -> Callable[[type[Any]], type[Any]]:
 
             endpoint.__name__ = name
             endpoint.__doc__ = method.__doc__
-            endpoint.__signature__ = endpoint_signature  # type: ignore[attr-defined]
+            cast(Any, endpoint).__signature__ = endpoint_signature
             endpoint.__annotations__ = {
                 parameter.name: parameter.annotation
                 for parameter in route_parameters

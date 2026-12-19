@@ -192,7 +192,7 @@ class AttributePolicy:
                     return _MISSING
                 current = values[part]
             else:
-                current = cast(object, getattr(current, part, _MISSING))
+                current = getattr(current, part, _MISSING)
                 if current is _MISSING:
                     return _MISSING
         return current
@@ -233,7 +233,6 @@ class Session:
         return datetime.now(UTC) >= self.expires_at
 
 
-@dataclass
 class SessionStore(Protocol):
     """Storage contract for server-side authentication sessions."""
 

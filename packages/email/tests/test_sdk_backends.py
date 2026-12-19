@@ -75,7 +75,7 @@ async def test_mailgun_sdk_uses_api_basic_auth(monkeypatch: pytest.MonkeyPatch) 
             captured["message"] = kwargs
 
     mailgun_module = ModuleType("mailgun")
-    mailgun_module.Client = FakeMailgunClient  # type: ignore[attr-defined]
+    monkeypatch.setattr(mailgun_module, "Client", FakeMailgunClient, raising=False)
     monkeypatch.setitem(__import__("sys").modules, "mailgun", mailgun_module)
     settings = EmailSettings(
         EMAIL_FROM="from@example.com",

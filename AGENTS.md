@@ -285,8 +285,7 @@ uv run ruff format --check .
 ### Type Checking
 
 ```bash
-uv run mypy
-uv run pyright
+uv run ty check
 ```
 
 ### Tests
@@ -347,7 +346,7 @@ Current conventions include:
 
 - Ruff line length: 100
 - Python target: py312
-- Strict mypy and Pyright checks
+- Strict ty checks
 
 Do not duplicate tool configuration unnecessarily.
 
@@ -525,8 +524,7 @@ When adding or modifying a distribution, inspect all relevant integration surfac
 - Dependency declarations
 - Optional extras
 - uv lockfile
-- mypy configuration
-- Pyright configuration
+- ty configuration
 - Ruff configuration
 - CI workflows
 - Justfile

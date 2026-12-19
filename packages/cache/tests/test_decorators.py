@@ -189,4 +189,4 @@ def test_cached_decorator_rejects_sync_functions() -> None:
         return 1
 
     with pytest.raises(TypeError, match="requires an async function"):
-        decorators.cached()(calculate)  # type: ignore[arg-type]
+        decorators.cached()(calculate)  # ty: ignore[invalid-argument-type]

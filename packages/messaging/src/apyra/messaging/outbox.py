@@ -20,6 +20,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 try:  # pragma: no cover - exercised only when SQLAlchemy is installed
     from apyra.db.base import Base, TimestampMixin
@@ -175,7 +176,7 @@ try:  # pragma: no cover - exercised only when SQLAlchemy is installed
                 )
 
 except ImportError:  # pragma: no cover
-    OutboxMessage = None  # type: ignore[misc, assignment]
-    OutboxRepository = None  # type: ignore[misc, assignment]
-    OutboxError = RuntimeError  # type: ignore[misc, assignment]
-    InvalidStateTransitionError = RuntimeError  # type: ignore[misc, assignment]
+    OutboxMessage: Any = None
+    OutboxRepository: Any = None
+    OutboxError: Any = RuntimeError
+    InvalidStateTransitionError: Any = RuntimeError

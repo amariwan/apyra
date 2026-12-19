@@ -42,7 +42,7 @@ def test_domain_event_is_immutable_and_timestamped() -> None:
     assert event.occurred_at.tzinfo == UTC
 
     try:
-        event.event_id = event.event_id  # type: ignore[misc]
+        event.event_id = event.event_id  # ty: ignore[invalid-assignment]
     except (AttributeError, ValueError):
         pass
     else:
