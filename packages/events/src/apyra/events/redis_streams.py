@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from typing import Any, Protocol, cast
 
 from .dispatch import Handler, invoke_handler
-from .events import Event, decode_occurred_at
+from .events import Event, decode_occurred_at, exceeds_json_depth
 
 logger: logging.Logger = logging.getLogger("apyra.events.redis")
 
@@ -195,7 +195,7 @@ def _decode_event(fields: Any) -> Event | None:
         payload: object = json.loads(payload_raw) if isinstance(payload_raw, str) else {}
     except (json.JSONDecodeError, RecursionError):
         payload = {}
-    if not isinstance(payload, dict):
+    if not isinstance(payload, dict) or exceeds_json_depth(payload):
         payload = {}
     else:
         payload = cast(dict[str, object], payload)

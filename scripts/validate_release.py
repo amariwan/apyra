@@ -10,6 +10,12 @@ import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 
+from workspace_packages import (
+    discover_distributions,
+    module_map,
+    publication_order,
+)
+
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 PYTHON = sys.executable
@@ -68,50 +74,10 @@ with TestClient(app) as client:
     assert protected.json() == {"ok": True}
 """
 
-PACKAGES = [
-    "apyra-application",
-    "apyra-core",
-    "apyra-domain",
-    "apyra-fastapi",
-    "apyra-db",
-    "apyra-auth",
-    "apyra-storage",
-    "apyra-cache",
-    "apyra-ai",
-    "apyra-observability",
-    "apyra-email",
-    "apyra-channels",
-    "apyra-i18n",
-    "apyra-events",
-    "apyra-messaging",
-    "apyra-security",
-    "apyra-tasks",
-    "apyra-workflow",
-    "apyra-cli",
-    "apyra",
-]
-MODULES = {
-    "apyra-application": "apyra.application",
-    "apyra-core": "apyra.core",
-    "apyra-domain": "apyra.domain",
-    "apyra-fastapi": "apyra.fastapi",
-    "apyra-db": "apyra.db",
-    "apyra-auth": "apyra.auth",
-    "apyra-storage": "apyra.storage",
-    "apyra-cache": "apyra.cache",
-    "apyra-ai": "apyra.ai",
-    "apyra-observability": "apyra.observability",
-    "apyra-email": "apyra.email",
-    "apyra-channels": "apyra.channels",
-    "apyra-i18n": "apyra.i18n",
-    "apyra-events": "apyra.events",
-    "apyra-messaging": "apyra.messaging",
-    "apyra-security": "apyra.security",
-    "apyra-tasks": "apyra.tasks",
-    "apyra-workflow": "apyra.workflow",
-    "apyra-cli": "apyra.cli",
-    "apyra": "apyra.core",
-}
+_DISTRIBUTIONS = discover_distributions()
+# Publish the dependency roots first so a partially uploaded release remains installable.
+PACKAGES = publication_order(_DISTRIBUTIONS)
+MODULES = module_map(_DISTRIBUTIONS)
 
 
 def run(

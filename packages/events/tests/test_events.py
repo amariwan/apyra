@@ -304,6 +304,15 @@ def test_decode_event_rejects_deeply_nested_json() -> None:
     assert _decode_event(body) is None
 
 
+def test_decode_redis_event_discards_deeply_nested_payload() -> None:
+    payload = "[" * 200 + "0" + "]" * 200
+
+    event = _decode_redis_event({"name": "created", "payload": payload})
+
+    assert event is not None
+    assert event.payload == {}
+
+
 def test_decode_event_defaults_invalid_payload_and_timestamp() -> None:
     event = _decode_event(b'{"name":"created","payload":[],"occurred_at":"invalid"}')
 

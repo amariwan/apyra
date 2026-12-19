@@ -7,7 +7,7 @@ matching the ``publish.yml`` dependency chain.
 Run after building::
 
     uv build --all-packages
-    uv run python scripts/generate_manifest.py --dist dist --output dist/apyra-0.1.0-manifest.json
+    uv run python scripts/generate_manifest.py --dist dist
 """
 
 from __future__ import annotations
@@ -18,36 +18,9 @@ import json
 import tomllib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from workspace_packages import discover_distributions, publication_order
 
-# Publication phases, matching .github/workflows/publish.yml.
-_PUBLICATION_PHASES = [
-    ("core", ["apyra-core"]),
-    (
-        "leaf",
-        [
-            "apyra-ai",
-            "apyra-application",
-            "apyra-auth",
-            "apyra-cache",
-            "apyra-channels",
-            "apyra-cli",
-            "apyra-db",
-            "apyra-domain",
-            "apyra-email",
-            "apyra-events",
-            "apyra-i18n",
-            "apyra-messaging",
-            "apyra-observability",
-            "apyra-security",
-            "apyra-storage",
-            "apyra-tasks",
-            "apyra-workflow",
-        ],
-    ),
-    ("fastapi", ["apyra-fastapi"]),
-    ("metapackage", ["apyra"]),
-]
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _sha256(path: Path) -> str:
@@ -81,9 +54,11 @@ def _read_metadata() -> dict[str, dict[str, object]]:
 
 def _build_manifest(dist: Path) -> dict[str, object]:
     metadata = _read_metadata()
-    order: list[str] = []
-    for _phase, names in _PUBLICATION_PHASES:
-        order.extend(names)
+    order = publication_order(discover_distributions())
+    versions = {str(info["version"]) for info in metadata.values()}
+    if len(versions) != 1:
+        raise ValueError(f"Workspace distributions have inconsistent versions: {sorted(versions)}")
+    release = versions.pop()
 
     packages: list[dict[str, object]] = []
     for name in order:
@@ -112,7 +87,7 @@ def _build_manifest(dist: Path) -> dict[str, object]:
         )
 
     return {
-        "release": "0.1.0",
+        "release": release,
         "distributions": packages,
         "publication_order": order,
         "trusted_publishing": {
@@ -120,7 +95,8 @@ def _build_manifest(dist: Path) -> dict[str, object]:
             "repository": "apyra",
             "workflow": "publish.yml",
             "environment_pattern": (
-                "pypi-{suffix}, suffix = 'core' | 'fastapi' | 'meta' | leaf-name"
+                "pypi-{suffix}, suffix = 'core' | 'fastapi' | 'meta' | leaf name"
+                " without the apyra- prefix"
             ),
         },
     }
@@ -129,7 +105,12 @@ def _build_manifest(dist: Path) -> dict[str, object]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dist", type=Path, default=ROOT / "dist")
-    parser.add_argument("--output", type=Path, default=ROOT / "dist" / "apyra-0.1.0-manifest.json")
+    version = discover_distributions()[0].version
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=ROOT / "dist" / f"apyra-{version}-manifest.json",
+    )
     args = parser.parse_args()
     manifest = _build_manifest(args.dist)
     args.output.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

@@ -20,7 +20,7 @@ except ImportError:  # pragma: no cover - optional dependency
 aio_pika: Any = _aio_pika
 
 from .dispatch import Handler, invoke_handler
-from .events import Event, decode_occurred_at
+from .events import Event, decode_occurred_at, exceeds_json_depth
 
 logger: logging.Logger = logging.getLogger("apyra.events.rabbitmq")
 
@@ -175,7 +175,7 @@ def _decode_event(body: bytes) -> Event | None:
         data = json.loads(body.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError, RecursionError):
         return None
-    if not isinstance(data, dict):
+    if not isinstance(data, dict) or exceeds_json_depth(data):
         return None
     data = cast(dict[str, object], data)
     name = data.get("name")
